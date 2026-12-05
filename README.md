@@ -172,7 +172,9 @@ The app is built so more features can be added (see [Adding a feature](#adding-a
 - Notes are visible to everyone with access to the Sheet. Keep them brief and kind.
 - **`googled9628817d9ad9a06.html`** proves to Google (Search Console) that the owner's Google account
   owns `https://fin3750-cell.github.io/bishopric-planner/`, for Google's sign-in branding check.
-  Don't delete or rename it: Google re-checks it, and without it the site stops being verified.
+  That check applies only if the app has a logo (see One-time setup). The same file is at the root
+  site, in the `fin3750-cell.github.io` repository. Don't delete or rename it: Google re-checks it,
+  and without it the site stops being verified.
 - **Privacy policy and terms of service:** `privacy/index.html` and `terms/index.html`, published
   at `https://fin3750-cell.github.io/bishopric-planner/privacy/` and `…/terms/` and linked at the
   bottom of every screen. Google's sign-in settings (Branding) point to it. When the app starts reading, storing or
@@ -193,6 +195,11 @@ The app is built so more features can be added (see [Adding a feature](#adding-a
       After **Publish app** (status **In production**), anyone can get past Google sign-in; the
       Sheet's sharing still decides who sees any data. An app Google has not verified is limited to
       100 users over its lifetime.
+      **Leave App logo empty.** The Branding page says that once you upload a logo, you must submit
+      the app for Google's verification (unless the app is Internal or still in Testing). In December
+      2026 that check failed with "home page URL … is not registered to you", even though the
+      project's owner account had verified `https://fin3750-cell.github.io/` and
+      `…/bishopric-planner/` in Search Console, so the logo was removed.
    4. Create an **OAuth client**: type **Web application**. Under Authorized JavaScript origins, add
       `https://fin3750-cell.github.io`.
    5. Copy the **Client ID** into `config.js` (`CLIENT_ID`). This is done: the app's client ID is set,
