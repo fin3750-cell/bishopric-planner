@@ -148,9 +148,11 @@ export function createFakeSheet(initialTabs, { columns = {}, title = 'Fake Sheet
 }
 
 // Replaces https://accounts.google.com/gsi/client with a script that "signs in" at once.
+// With localStorage fake-decline-email set, the email permission is unticked unless the app asks again
+// with prompt: 'consent'.
 export const FAKE_GIS = `
 window.google = { accounts: { oauth2: {
-  initTokenClient(cfg) { return { requestAccessToken() { setTimeout(() => cfg.callback({ access_token: 'fake-token', expires_in: 3600, scope: cfg.scope }), 10); } }; },
+  initTokenClient(cfg) { return { requestAccessToken(o) { window.fakePrompt = o && o.prompt; const no = localStorage.getItem('fake-decline-email') && window.fakePrompt !== 'consent'; setTimeout(() => cfg.callback({ access_token: 'fake-token', expires_in: 3600, scope: no ? cfg.scope.split(' ').filter((s) => !s.includes('email')).join(' ') : cfg.scope }), 10); } }; },
   hasGrantedAllScopes(resp, ...scopes) { return scopes.every((s) => String(resp.scope || '').split(' ').includes(s)); },
   revoke(_t, done) { if (done) done(); }
 } } };`;

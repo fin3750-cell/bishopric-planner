@@ -5,7 +5,7 @@ import { registerTables, Store } from './js/store.js';
 import { SheetsApi, AuthError } from './js/sheets.js';
 import { initAuth, signIn, signOut, currentToken, signedInEmail } from './js/auth.js';
 import { loadSettings, saveSettings } from './js/settings.js';
-import { activeBishopric, bishopricForEmail, accessForEmail, isTrue } from './js/members.js';
+import { activeBishopric, bishopricForEmail, accessForEmail, limitedListInUse } from './js/members.js';
 import { APP_VERSION } from './config.js';
 import { todayISO, addDays, nextSunday } from './js/dates.js';
 import { h, clear, toast, openDialog, busy } from './js/ui.js';
@@ -62,7 +62,7 @@ const ctx = {
   me: () => state.me,
   limited: () => Boolean(state.store) && state.me.access === 'limited',
   // Who did something, as saved in entered_by: initials, or a limited person's name.
-  who: () => (state.me.access === 'limited' ? (state.me.limited ? state.me.limited.name : state.me.email) : state.settings.initials),
+  who: () => (state.me.access === 'limited' ? (state.me.limited ? state.me.limited.name : state.me.email || 'Unknown (no email)') : state.settings.initials),
   askWhoYouAre: () => askWhoYouAre(),
   reload: () => loadData().catch(handleError),
   signOut: () => { signOut(); state.store = null; state.me = { email: '', person: null, access: 'full', limited: null }; toast('Signed out'); render(); },
@@ -96,8 +96,8 @@ async function loadData() {
     const api = new SheetsApi(state.settings.sheetId, currentToken);
     const store = new Store(api);
     await store.load();
+    await identify(store);   // decides full or limited before any screen shows the new data
     state.store = store;
-    await identify();
     toast(`Loaded ${store.records('Members').length} members`);
   } finally {
     state.loading = false;
@@ -110,26 +110,26 @@ async function loadData() {
 //   On the Bishopric list: the full app; their initials are set on this device.
 //   On the Limited access list: the limited app.
 //   Neither: the full app while the Limited access list is empty (as before it existed); otherwise
-//   the limited app. Either way, if a Bishopric entry has no account yet, ask "Which one are you?".
-async function identify() {
+//   the limited app. If a Bishopric entry has no account yet, ask "Which one are you?".
+//   No email (the permission was declined, or it could not be read): the app can't tell who it is, so
+//   the same rule as "neither", with a button to sign in again.
+async function identify(store) {
   const email = await signedInEmail();
-  state.me = { email, person: null, access: 'full', limited: null, askWho: false };
-  if (!email || !state.store) return;
-  const person = bishopricForEmail(state.store.records('Bishopric'), email);
-  if (person) {
-    state.me.person = person;
-    if (state.settings.initials !== person.initials) {
-      state.settings = { ...state.settings, initials: person.initials };
+  const me = { email, person: null, access: 'full', limited: null, askWho: false };
+  const bishopric = store.records('Bishopric');
+  const accessRows = store.records('Access');
+  me.person = bishopricForEmail(bishopric, email);
+  if (me.person) {
+    if (state.settings.initials !== me.person.initials) {
+      state.settings = { ...state.settings, initials: me.person.initials };
       saveSettings(state.settings);
     }
-    return;
+  } else {
+    me.limited = accessForEmail(accessRows, email);
+    if (me.limited || limitedListInUse(accessRows)) me.access = 'limited';
+    me.askWho = Boolean(email) && !me.limited && activeBishopric(bishopric).some((p) => !p.email);
   }
-  const accessRows = state.store.records('Access');
-  const limited = accessForEmail(accessRows, email);
-  if (limited) { Object.assign(state.me, { access: 'limited', limited }); return; }
-  const listInUse = accessRows.some((r) => r.email && !isTrue(r.void) && String(r.active).toUpperCase() !== 'FALSE');
-  if (listInUse) state.me.access = 'limited';
-  state.me.askWho = ctx.bishopric().some((p) => !p.email);
+  state.me = me;
 }
 
 function askWhoYouAre() {
@@ -153,6 +153,17 @@ function askWhoYouAre() {
     })),
     h('button', { class: 'small secondary', text: 'Not now', onclick: close }),
   ]);
+}
+
+// Signed in without the email permission: ask Google for the permissions again, then reload.
+async function signInForEmail() {
+  try {
+    await state.authReady;
+    await signIn({ askAgain: true });
+    await loadData();
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 async function doSignIn() {
@@ -216,6 +227,11 @@ function render() {
   if (state.store && state.me.access === 'limited' && !state.me.limited && state.me.email) {
     main.append(h('div', { class: 'panel' }, h('p', { text: `Signed in as ${state.me.email}. This account is not on the Bishopric or Limited access list, so the app shows only some screens.` }),
       state.me.askWho ? h('button', { text: 'Which one are you?', onclick: () => askWhoYouAre() }) : null));
+  }
+  // Signed in, but the app could not read the account's email address.
+  if (state.store && state.me.access === 'limited' && !state.me.email) {
+    main.append(h('div', { class: 'panel' }, h('p', { text: 'The app could not see which Google account you signed in with, so it shows only some screens. Sign in again and leave the email address box checked.' }),
+      h('button', { text: 'Sign in again', onclick: signInForEmail })));
   }
   try {
     view.render(main, ctx);

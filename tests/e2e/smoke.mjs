@@ -857,6 +857,22 @@ assert.deepEqual((await tabsShown())[0], ['Callings', 'Calendar', 'Members']);
 assert.ok((await page.textContent('#view')).includes('This account is not on the Bishopric or Limited access list'));
 step('an account on neither list sees the limited app and can still say which bishopric member it is');
 
+// 28b2. The email permission declined: the limited app, never the full one, until it is allowed
+await page.evaluate(() => localStorage.setItem('fake-decline-email', '1'));
+await signInAs('tess.sample@gmail.com', 'Calendar');
+assert.deepEqual((await tabsShown())[0], ['Callings', 'Calendar', 'Members'], 'no email: only the limited screens');
+assert.ok((await page.textContent('#view')).includes('could not see which Google account'));
+assert.equal(await page.locator('#dlg[open]').count(), 0, 'no "Which one are you?" without an email');
+assert.equal(await page.locator('#view .cal-item').getByRole('button', { name: 'Edit' }).count(), 0, 'cannot edit items');
+await page.evaluate(() => { location.hash = 'settings'; });                      // a hidden screen
+await page.locator('#view .view-title', { hasText: 'Organization chart' }).waitFor();
+await noSideScroll('no email permission');
+await page.locator('#view').getByRole('button', { name: 'Sign in again' }).click();
+await page.getByRole('link', { name: 'Settings', exact: true }).waitFor();       // recognized: the full app
+assert.equal(await page.evaluate(() => window.fakePrompt), 'consent');
+await page.evaluate(() => localStorage.removeItem('fake-decline-email'));
+step('email permission declined: only the limited screens; "Sign in again" asks for it and brings back the full app');
+
 // 28c. Back as a bishopric member: the full app, and the proposal is under In progress with who sent it
 await signInAs('tess.sample@gmail.com', 'Callings');
 assert.deepEqual((await tabsShown())[0], ['Speakers', 'Callings', 'Calendar', 'Members', 'Import', 'Settings']);
