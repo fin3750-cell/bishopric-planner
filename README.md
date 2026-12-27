@@ -203,7 +203,9 @@ The app is built so more features can be added (see [Adding a feature](#adding-a
       the app for Google's verification (unless the app is Internal or still in Testing). In December
       2026 that check failed with "home page URL … is not registered to you", even though the
       project's owner account had verified `https://fin3750-cell.github.io/` and
-      `…/bishopric-planner/` in Search Console, so the logo was removed.
+      `…/bishopric-planner/` in Search Console, so the logo was removed. A human review (the "I
+      believe the issues found are incorrect" option) was denied too, so the branding stays
+      unverified. Google's console says the effect is that the branding is not shown to users.
    4. Create an **OAuth client**: type **Web application**. Under Authorized JavaScript origins, add
       `https://fin3750-cell.github.io`.
    5. Copy the **Client ID** into `config.js` (`CLIENT_ID`). This is done: the app's client ID is set,
