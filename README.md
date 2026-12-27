@@ -86,8 +86,9 @@ Access tab) who see a smaller app:
 - Reload data and Sign out are at the bottom of each screen, since Settings is hidden.
 
 This hides screens; it does not make anything private. Anyone the Sheet is shared with can open it
-in Google Sheets and see every tab. Each person needs the Sheet shared with them and must be added as
-a test user in Google Cloud (the sign-in is in Testing). Once the list has anyone on it, an account
+in Google Sheets and see every tab. Each person needs the Sheet shared with them, as an
+**Editor** if they will propose callings or add calendar items. They do not need to be added as test
+users in Google Cloud: the sign-in is **In production** (checked December 2026). Once the list has anyone on it, an account
 on neither the Bishopric nor the Limited access list also sees the smaller app, and can use "Which
 one are you?" to claim a Bishopric entry that has no account yet.
 
