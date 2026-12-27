@@ -86,10 +86,12 @@ Access tab) who see a smaller app:
 - Reload data and Sign out are at the bottom of each screen, since Settings is hidden.
 
 This hides screens; it does not make anything private. Anyone the Sheet is shared with can open it
-in Google Sheets and see every tab. Each person needs the Sheet shared with them and must be added as
-a test user in Google Cloud (the sign-in is in Testing). Once the list has anyone on it, an account
+in Google Sheets and see every tab. Each person needs the Sheet shared with them, as an
+**Editor** if they will propose callings or add calendar items. They do not need to be added as test
+users in Google Cloud: the sign-in is **In production** (checked December 2026). Once the list has anyone on it, an account
 on neither the Bishopric nor the Limited access list also sees the smaller app, and can use "Which
-one are you?" to claim a Bishopric entry that has no account yet.
+one are you?" to claim a Bishopric entry that has no account yet. Someone who signs in without allowing
+the email permission sees the smaller app too, even a bishopric member, until they allow it.
 
 **Records callings in LCR (Settings).** The person who records callings in LCR. Every calling
 waiting to be recorded is assigned to them and shows on their My tasks, unless that calling's page
@@ -161,8 +163,10 @@ The app is built so more features can be added (see [Adding a feature](#adding-a
 - **Who can see the data:** the Sheet's sharing settings decide that. Each person signs in with
   their own Google account, and the app reads and writes the Sheet as that person.
 - **What sign-in asks for:** permission for Google Sheets, plus the person's email address. The email
-  is used only to recognize who is signed in (matched against the Bishopric tab). If someone declines
-  it, they pick their initials in Settings instead.
+  is used only to recognize who is signed in (matched against the Bishopric and Access tabs). If
+  someone declines it, the app can't tell who they are: once the Limited access list has anyone on it,
+  they see the smaller app and a **Sign in again** button; before that, the full app, and they pick
+  their initials in Settings.
 - **The Sheet's id is in `config.js`** (a public file). The id alone gives no access: Google only lets
   accounts the Sheet is shared with open it.
 - **Nothing is stored on the device except settings:** the Sheet link, client ID, initials and

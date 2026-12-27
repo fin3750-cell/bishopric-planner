@@ -177,7 +177,7 @@ test('email matching for the Bishopric list', async () => {
 });
 
 test('email matching for the Limited access list', async () => {
-  const { accessForEmail } = await import('../js/members.js');
+  const { accessForEmail, limitedListInUse } = await import('../js/members.js');
   const rows = [
     { id: 'a1', name: 'Juno Limited', email: 'Juno.Limited@gmail.com', active: true },
     { id: 'a2', name: 'Old Entry', email: 'old@example.org', active: 'FALSE' },
@@ -187,6 +187,9 @@ test('email matching for the Limited access list', async () => {
   assert.equal(accessForEmail(rows, 'old@example.org'), null);            // removed
   assert.equal(accessForEmail(rows, 'oops@example.org'), null);           // marked as a mistake
   assert.equal(accessForEmail(rows, ''), null);
+  assert.equal(limitedListInUse(rows), true);
+  assert.equal(limitedListInUse(rows.slice(1)), false);                   // only removed and mistaken entries
+  assert.equal(limitedListInUse([]), false);
 });
 
 test('ask list: "Shouldn\'t ask" and "Won\'t accept" at the bottom; search shows people left off', () => {

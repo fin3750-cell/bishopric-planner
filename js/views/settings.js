@@ -86,7 +86,7 @@ function limitedSection(ctx) {
   }).catch(() => {}));
   return h('section', { class: 'sub' },
     h('h3', { text: 'Limited access' }),
-    h('p', { class: 'hint', text: 'People signed in with these Google accounts see only Callings (the org chart with current callings, current callings, members with no calling, and Propose a calling), the Calendar (they can add items and remove their own) and a member list of names and ages. This hides screens in the app; it does not make anything private, because anyone the Sheet is shared with can open it in Google Sheets. Each person also needs the Sheet shared with them and must be added as a test user in Google Cloud to sign in. Once this list has anyone on it, accounts on neither list also see the limited app until they choose "Which one are you?".' }),
+    h('p', { class: 'hint', text: 'People signed in with these Google accounts see only Callings (the org chart with current callings, current callings, members with no calling, and Propose a calling), the Calendar (they can add items and remove their own) and a member list of names and ages. This hides screens in the app; it does not make anything private, because anyone the Sheet is shared with can open it in Google Sheets. Each person also needs the Sheet shared with them, as an Editor if they will propose callings or add calendar items. Once this list has anyone on it, accounts on neither list also see the limited app until they choose "Which one are you?", and so does anyone who signs in without allowing the email permission.' }),
     rows.length ? list : h('p', { class: 'empty', text: 'No one on the list.' }),
     h('div', { class: 'inline-form' }, field('Name', name), field('Google account', email), addBtn));
 }

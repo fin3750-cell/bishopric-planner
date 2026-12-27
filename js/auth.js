@@ -56,15 +56,17 @@ export async function initAuth(clientId) {
 }
 
 // Must be called from a tap or click, because it opens Google's sign-in window.
-export function signIn() {
+// askAgain shows Google's permission screen again, for someone who unticked a permission.
+export function signIn({ askAgain = false } = {}) {
   if (!client) return Promise.reject(new Error('Sign-in is not ready yet.'));
   return new Promise((resolve, reject) => {
     pending = { resolve, reject };
-    client.requestAccessToken({ prompt: '' });
+    client.requestAccessToken({ prompt: askAgain ? 'consent' : '' });
   });
 }
 
 // The signed-in person's email address, or '' if they did not allow it or it could not be read.
+// Without it the app can't tell who they are (see identify() in app.js).
 export async function signedInEmail() {
   if (!token || !emailGranted) return '';
   try {

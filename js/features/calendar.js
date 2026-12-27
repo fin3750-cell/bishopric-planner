@@ -94,8 +94,8 @@ function itemRow(ctx, it) {
   }
   let actions = null;
   // Items added by hand (or from a WardBullet program) can be fixed or removed. The limited app
-  // may change only the items its person added. Stake events come from the stake's Sheet: fixed there.
-  if (it.kind === 'event' && (!ctx.limited() || String(it.ref.entered_by || '') === String(ctx.who() || ''))) {
+  // may change only the items its person added (none when the app can't tell who it is). Stake events come from the stake's Sheet: fixed there.
+  if (it.kind === 'event' && (!ctx.limited() || (ctx.me().email && String(it.ref.entered_by || '') === String(ctx.who() || '')))) {
     const edit = h('button', { class: 'small secondary', text: 'Edit', onclick: () => eventDialog(ctx, it) });
     const remove = h('button', { class: 'small secondary', text: 'Remove' });
     remove.addEventListener('click', () => {

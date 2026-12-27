@@ -175,6 +175,11 @@ export function accessForEmail(rows, email) {
   return rows.find((r) => normEmail(r.email) === e && !isTrue(r.void) && String(r.active).toUpperCase() !== 'FALSE') || null;
 }
 
+// Whether anyone is on the Limited access list (active rows with an account).
+export function limitedListInUse(rows) {
+  return rows.some((r) => r.email && !isTrue(r.void) && String(r.active).toUpperCase() !== 'FALSE');
+}
+
 export function bishopricForEmail(rows, email) {
   const e = normEmail(email);
   if (!e) return null;
